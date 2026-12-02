@@ -1,21 +1,24 @@
-console.log("NEW ARRANGEMENT JS");
 import { db } from "./firebase.js";
 import {
   doc,
   setDoc,
   getDoc,
-  onSnapshot,
-  collection,
-  getDocs
+  onSnapshot
 } from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
 
 const docRef = doc(db, "arrangements", "current");
 
-const teamData = {};
+const teamData = {
+  2: ["渡部羽空","藤本英里","溝田莉子","清水晃聖"],
+  T: ["本橋廉土","安藤快","細田奈々","巴瑠聖","大間彩叶","渡辺景太","染谷いおり","山口綾太"],
+  K: ["髙木愁","叶千優","渡辺心菜","鈴木優成","平山遥斗","大鈴淳平","大幡朝陽","安藤愛美"],
+  A: ["兵頭奈優","石川陽菜","中島伶惟","染谷悠斗","河原璃旺","妹尾淳一","ライユウション","阿部龍夏"],
+  I: ["泉哲平","平山頼生","土屋秀俊","小森寛汰","鈴木結衣","石原蒼空","結城ひより","滝谷唯音"]
+};
 
-/*export { teamData };*/
+export { teamData };
 
-let teamOrder = [];
+const teamOrder = ["2","T","K","A","I"];
 
 const result = document.getElementById("teamResult");
 
@@ -25,70 +28,16 @@ let draggedName = null;
 
 const orderedMemberList = [];
 
-
-async function loadTeamsAndMembers(){
-
-  try{
-
-    const teamSnap = await getDoc(
-      doc(db,"settings","teams")
-    );
-
-    console.log("teams doc", teamSnap.data());
-
-    teamOrder = teamSnap.data().names || [];
-
-    const memberSnap = await getDocs(
-      collection(db,"members")
-    );
-
-    console.log("members count", memberSnap.size);
-
-    memberSnap.forEach(docSnap=>{
-
-      const name = docSnap.id;
-      const team = docSnap.data().team;
-
-      if(!teamData[team]){
-        teamData[team] = [];
-      }
-
-      teamData[team].push(name);
-
-    });
-
-    orderedMemberList.length = 0;
-
-    teamOrder.forEach(team=>{
-
-      if(!teamData[team]) return;
-
-      teamData[team].forEach(name=>{
-
-        orderedMemberList.push(
-          team + " " + name
-        );
-
-      });
-
-    });
-
-    console.log("teamOrder", teamOrder);
-    console.log("teamData", teamData);
-    console.log("orderedMemberList", orderedMemberList);
-
-  }catch(e){
-
-    console.error("loadTeamsAndMembers ERROR", e);
-
-  }
-
-}
-
 moveAbsenceBox();
 
 window.addEventListener("resize", ()=>{
   moveAbsenceBox();
+});
+
+teamOrder.forEach(team=>{
+  teamData[team].forEach(name=>{
+    orderedMemberList.push(team + " " + name);
+  });
 });
 
 /* =========================
@@ -199,9 +148,6 @@ onSnapshot(docRef,snap=>{
 
   memberPositions = data.members || {};
   checkedTeams = data.checkedTeams || {};
-  checkedTeams = data.checkedTeams || {};
-
-  console.log("checkedTeams", checkedTeams);
 
   // チェック状態反映
   document.querySelectorAll(".left-panel input")
@@ -218,8 +164,6 @@ onSnapshot(docRef,snap=>{
 ========================= */
 function renderAll(){
 
-  console.log("renderAll実行");
-
   // 教室初期化
   document.querySelectorAll(".class-box")
     .forEach(box=>{
@@ -232,39 +176,22 @@ function renderAll(){
   // 左側表示（チェックされたチームのみ）
   teamOrder.forEach(team=>{
 
-  console.log(
-    "team",
-    team,
-    "checked",
-    checkedTeams[team]
-  );
+    if(!checkedTeams[team]) return;
 
-  if(!checkedTeams[team]) return;
+    teamData[team].forEach(name=>{
 
-  if(!teamData[team]) return;
+      const fullName = team + " " + name;
 
-  console.log(
-  "表示対象",
-  team,
-  teamData[team]
-);
+      if(memberPositions[fullName] &&
+         memberPositions[fullName] !== "waiting"){
+        return;
+      }
 
-  teamData[team].forEach(name=>{
+      createMember(fullName,result);
 
-    const fullName = team + " " + name;
-
-    if(
-      memberPositions[fullName] &&
-      memberPositions[fullName] !== "waiting"
-    ){
-      return;
-    }
-
-    createMember(fullName,result);
+    });
 
   });
-
-});
 
   // 教室反映
   orderedMemberList.forEach(name=>{
@@ -317,7 +244,7 @@ function createMember(name,parent){
   // 🔥 チーム判定（先頭1文字）
   const team = name.charAt(0);
 
-  if(teamOrder.includes(team)){
+  if(["2","T","K","A","I"].includes(team)){
     div.classList.add("team-" + team);
   }
 
@@ -328,11 +255,4 @@ function createMember(name,parent){
 /* =========================
    起動
 ========================= */
-
-(async ()=>{
-
-  await loadTeamsAndMembers();
-
-  await ensureDocExists();
-
-})();
+ensureDocExists();

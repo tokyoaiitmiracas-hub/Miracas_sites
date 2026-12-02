@@ -107,26 +107,14 @@ window.addEventListener("DOMContentLoaded", () => {
     .then(r => r.json())
     .then(data => {
 
-      const quantitativeText =
-  document.getElementById("quantitativeText");
+      document.getElementById("quantitativeText").textContent =
+        data.quantitative;
 
-const qualitativeText =
-  document.getElementById("qualitativeText");
+      document.getElementById("qualitativeText").textContent =
+        data.qualitative;
 
-const actionText =
-  document.getElementById("actionText");
-
-if(quantitativeText){
-  quantitativeText.textContent = data.quantitative;
-}
-
-if(qualitativeText){
-  qualitativeText.textContent = data.qualitative;
-}
-
-if(actionText){
-  actionText.textContent = data.action;
-}
+      document.getElementById("actionText").textContent =
+        data.action;
 
     });
 
@@ -210,23 +198,17 @@ if(actionText){
 
     if(!isUserAdmin){
 
-  if(quantitativeInput){
-    quantitativeInput.readOnly = true;
-  }
+      // 入力欄を編集不可
+      quantitativeInput.readOnly = true;
+      qualitativeInput.readOnly = true;
+      actionInput.readOnly = true;
 
-  if(qualitativeInput){
-    qualitativeInput.readOnly = true;
-  }
+      // 保存ボタンだけ非表示
+      if(saveBtn){
+        saveBtn.style.display = "none";
+      }
 
-  if(actionInput){
-    actionInput.readOnly = true;
-  }
-
-  if(saveBtn){
-    saveBtn.style.display = "none";
-  }
-
-}
+    }
 
   });
 

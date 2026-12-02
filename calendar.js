@@ -1,10 +1,3 @@
-import { db } from "./firebase.js";
-
-import {
-  doc,
-  getDoc
-} from "https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js";
-
 /* ===========================
    GAS URL
 =========================== */
@@ -126,11 +119,7 @@ function jsonpPost(url, data){
 =========================== */
 
 document.addEventListener("DOMContentLoaded", async ()=>{
-
   await loadExistingDates();
-
-  await loadTeams();
-
   applyDateStyles(existingDates);
 
   initDaySelect();
@@ -138,7 +127,7 @@ document.addEventListener("DOMContentLoaded", async ()=>{
   initTeams();
   initPlaces();
 
-  initCalendar();
+  initCalendar(); // ←これが止まらなくなる
 
   disableEditor();
 
@@ -352,7 +341,7 @@ document.addEventListener("change",e=>{
    名前プルダウン
 =========================== */
 
-const nameList = ["","渡部羽空","清水晃聖","藤本英里","溝田莉子"];
+const nameList = ["","渡部羽空","石戸巧巳","若宮莉生","清水晃聖","藤本英里","藤元恵太","溝田莉子","市川依武生"];
 
 function initNames(){
 
@@ -376,39 +365,7 @@ function initNames(){
    チームプルダウン
 =========================== */
 
-let teamList = [];
-
-async function loadTeams(){
-
-  try{
-
-    const snap =
-      await getDoc(doc(db,"settings","teams"));
-
-    if(snap.exists()){
-
-      const teams =
-        snap.data().names || [];
-
-      teamList = [""];
-
-      teams.forEach(team=>{
-
-        teamList.push(team + "チーム");
-
-      });
-
-      teamList.push("全チーム");
-
-    }
-
-  }catch(err){
-
-    console.error("チーム取得失敗", err);
-
-  }
-
-}
+const teamList = ["","Tチーム","Kチーム","Aチーム","Iチーム","全チーム"];
 
 function initTeams(){
 
@@ -513,7 +470,7 @@ function initPlaces(){
    - レスポンスで {result:"ok"} を確認
    - 保存内容をコンソールに詳細出力
 =========================== */
-function getValue(id){
+function val(id){
   const el = document.getElementById(id);
   return el ? el.value : "";
 }
@@ -725,6 +682,10 @@ async function savePart4(){
   return jsonpPost(GAS_URL, data);
 }
 
+function val(id){
+  return document.getElementById(id)?.value || "";
+}
+
 async function generateSummary(){
 
   const texts = [
@@ -775,6 +736,3 @@ async function generateSummary(){
 
   }
 }
-window.createSheet = createSheet;
-window.saveEvent = saveEvent;
-window.generateSummary = generateSummary;

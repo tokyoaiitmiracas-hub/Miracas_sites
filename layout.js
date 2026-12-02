@@ -32,9 +32,6 @@ const adminEmails = [
   "vga29-pc250033@sankogakuen.jp",
   "vga29-pc250006@sankogakuen.jp",
   "vga29-pc250029@sankogakuen.jp",
-  "vga29-pc250064@sankogakuen.jp",
-  "vga29-pc250088@sankogakuen.jp",
-  "vga29-pc260080@sankogakuen.jp",
   "12210295@sankogakuen.jp",
   "12010311@sankogakuen.jp",
   "kousei10160926@gmail.com",
@@ -65,8 +62,7 @@ async function forceLogout() {
   location.href = "index.html";
 }
 
-/*import { isAdmin } from "./admin.js";*/
-import { loadAdmins, isAdmin } from "./admin.js";
+import { isAdmin } from "./admin.js";
 /* ===============================
    DOM読み込み後
 ================================ */
@@ -85,11 +81,6 @@ window.addEventListener("DOMContentLoaded", () => {
       location.href = "index.html";
       return;
     }
-
-    await loadAdmins();
-
-    console.log("ログインメール:", user.email);
-    console.log("管理者判定:", isAdmin(user.email));
 
     // 🔥 セッション期限チェック
     if (isSessionExpired()) {
@@ -148,8 +139,6 @@ window.addEventListener("DOMContentLoaded", () => {
     /* 管理者アイコン */
     if (isAdmin(user.email) && sidebar) {
 
-      console.log("管理者アイコン追加開始");
-
       if (!document.getElementById("adminSettingIcon")) {
 
         const a = document.createElement("a");
@@ -163,7 +152,6 @@ window.addEventListener("DOMContentLoaded", () => {
         a.appendChild(img);
         sidebar.appendChild(a);
       }
-
     }
 
     /* 管理者専用ボタン表示 */
